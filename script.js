@@ -4,7 +4,7 @@
 const weddingData = {
   bride: "Feby",
   brideFull: "Feby Rumailay",
-  brideBorn: "Rumailay, 17 Februari 1997",
+  brideBorn: "Rumalait, 17 Februari 1997",
   brideOrder: "Putri pertama dari",
   brideParents: "Bapak Yohanis Rumailay & Ibu Elsye Hetharie",
   bridePhoto: "",            // contoh: "images/feby.jpg" (foto tegak 3:4)
