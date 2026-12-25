@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#351526">
+  <title>The Wedding of Feby &amp; Jerry</title>
+  <meta name="description" content="Undangan pemberkatan pernikahan Feby &amp; Jerry. Rabu, 17 Februari 2027, GMS Masohi.">
+  <!-- Pratinjau saat link dibagikan. Jika alamat web berubah, ubah juga alamat di bawah ini. -->
+  <meta property="og:url" content="https://feby-jerry-wedding.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Wedding of Feby &amp; Jerry">
+  <meta property="og:description" content="Rabu, 17 Februari 2027 · GMS Masohi, Maluku Tengah">
+  <meta property="og:image" content="https://feby-jerry-wedding.github.io/images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20C5 15.5 3 12 3 8.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 1.8C21 12 19 15.5 12 20z"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.3"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c-4.5-5-7-8-7-11a7 7 0 0 1 14 0c0 3-2.5 6-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    </g>
+  </svg>
+
+  <section class="cover" id="intro">
+    <img class="flora tl" src="images/flora.svg" alt=""><img class="flora br" src="images/flora.svg" alt="">
+    <div class="cover-in">
+      <p class="label">The Wedding of</p>
+      <h1 class="names"><span data-t="bride">Feby</span> <i>&amp;</i> <span data-t="groom">Jerry</span></h1>
+      <p class="cover-date" data-t="dateLabel">Rabu, 17 Februari 2027</p>
+      <div class="guest">
+        <p>Kepada Yth.</p>
+        <strong id="guestName">Bapak/Ibu/Saudara/i</strong>
+      </div>
+      <button class="btn" id="openInvitation" type="button">Buka Undangan</button>
+      <p class="note">Mohon maaf apabila terdapat kesalahan penulisan nama dan gelar.</p>
+    </div>
+  </section>
+
+  <main id="invitation" hidden>
+    <section class="hero" id="home">
+      <img class="flora tr" src="images/flora.svg" alt=""><img class="flora bl" src="images/flora.svg" alt="">
+      <div class="hero-in">
+        <p class="label">Kami akan menikah</p>
+        <h2 class="names"><span data-t="bride">Feby</span> <i>&amp;</i> <span data-t="groom">Jerry</span></h2>
+        <p class="lead">Dengan penuh sukacita, kami mengundang Anda untuk menjadi bagian dari hari istimewa kami.</p>
+        <div class="date" id="heroDate"></div>
+        <a class="btn line" href="#event">Lihat Detail Acara</a>
+      </div>
+    </section>
+
+    <section class="verse">
+      <img class="spray rv" src="images/rangkaian.svg" alt="">
+      <blockquote class="rv">“Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia.”</blockquote>
+      <p class="source rv">Matius 19:6</p>
+    </section>
+
+    <section class="couple" id="mempelai">
+      <h2 class="rv">Dua hati, satu tujuan</h2>
+      <p class="lead rv">Dengan penuh syukur atas kasih karunia Tuhan Yesus Kristus, kami bermaksud melangsungkan pemberkatan pernikahan putra-putri kami:</p>
+      <div class="pair">
+        <article class="rv">
+          <div class="arch" id="bridePhoto"><span data-i="bride">F</span></div>
+          <h3 data-t="brideFull"></h3>
+          <p data-t="brideBorn"></p>
+          <p class="parents"><span data-t="brideOrder"></span><b data-t="brideParents"></b></p>
+        </article>
+        <span class="amp" aria-hidden="true">&amp;</span>
+        <article class="rv">
+          <div class="arch olive" id="groomPhoto"><span data-i="groom">J</span></div>
+          <h3 data-t="groomFull"></h3>
+          <p data-t="groomBorn"></p>
+          <p class="parents"><span data-t="groomOrder"></span><b data-t="groomParents"></b></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="event" id="event">
+      <img class="flora tl" src="images/flora.svg" alt=""><img class="flora br" src="images/flora.svg" alt="">
+      <h2 class="rv">Menuju hari bahagia</h2>
+      <div class="count rv" id="countdown" role="timer" aria-label="Hitung mundur pernikahan">
+        <div><b id="days">–</b>Hari</div><div><b id="hours">–</b>Jam</div><div><b id="minutes">–</b>Menit</div><div><b id="seconds">–</b>Detik</div>
+      </div>
+      <div class="ticket rv">
+        <img class="spray" src="images/rangkaian.svg" alt="">
+        <h3 data-t="eventName"></h3>
+        <p class="when"><b data-t="dateLabel"></b><span data-t="timeLabel"></span></p>
+        <h4 data-t="venue"></h4>
+        <p data-t="address"></p>
+        <div class="dress"><p>Dress code</p><ul id="dress"></ul></div>
+        <div class="acts">
+          <a class="btn dark" id="mapLink" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Buka Google Maps</a>
+          <a class="btn ghost" id="calLink" target="_blank" rel="noopener"><svg><use href="#i-cal"/></svg>Simpan ke Kalender</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="gallery" id="galeri" hidden>
+      <h2 class="rv">Galeri kenangan</h2>
+      <p class="lead rv">Beberapa momen indah yang ingin kami bagikan bersama Anda.</p>
+      <div class="photos" id="photos"></div>
+    </section>
+
+    <section class="rsvp" id="rsvp">
+      <h2 class="rv">Konfirmasi kehadiran</h2>
+      <p class="lead rv">Bantu kami mempersiapkan hari bahagia ini dengan mengonfirmasi kehadiran Anda.</p>
+      <form id="rsvpForm" class="rv">
+        <label for="rsvpName">Nama</label>
+        <input id="rsvpName" type="text" autocomplete="name" placeholder="Nama Anda" required>
+        <fieldset>
+          <legend>Apakah Anda dapat hadir?</legend>
+          <label><input type="radio" name="status" value="Hadir" required><span>Ya, saya hadir</span></label>
+          <label><input type="radio" name="status" value="Belum dapat hadir"><span>Belum dapat hadir</span></label>
+        </fieldset>
+        <label for="rsvpMessage">Ucapan dan doa (opsional)</label>
+        <textarea id="rsvpMessage" rows="4" placeholder="Tuliskan ucapan dan doa"></textarea>
+        <button class="btn dark" type="submit">Kirim lewat WhatsApp</button>
+        <p class="note" id="formNote"></p>
+      </form>
+    </section>
+
+    <section class="closing">
+      <img class="flora tl" src="images/flora.svg" alt=""><img class="flora tr" src="images/flora.svg" alt="">
+      <p class="lead rv">Dengan penuh rasa syukur kepada Tuhan Yesus Kristus, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dalam acara pernikahan kami, sebagai ungkapan kasih dan penyertaan Tuhan dalam menyatukan dua hati menjadi satu dalam ikatan pernikahan kudus.</p>
+      <p class="label rv">Terima kasih, kami yang berbahagia</p>
+      <h2 class="names rv"><span data-t="bride">Feby</span> <i>&amp;</i> <span data-t="groom">Jerry</span></h2>
+      <p class="rv">Beserta keluarga besar</p>
+    </section>
+  </main>
+
+  <nav class="nav" id="nav" aria-label="Bagian undangan" hidden>
+    <a href="#home"><svg><use href="#i-home"/></svg>Home</a>
+    <a href="#mempelai"><svg><use href="#i-heart"/></svg>Mempelai</a>
+    <a href="#event"><svg><use href="#i-cal"/></svg>Acara</a>
+    <a href="#galeri" id="navGaleri" hidden><svg><use href="#i-foto"/></svg>Galeri</a>
+    <a href="#rsvp"><svg><use href="#i-mail"/></svg>RSVP</a>
+    <button id="music" type="button" aria-label="Musik latar" aria-pressed="false"><span class="eq"><i></i><i></i><i></i></span>Musik</button>
+  </nav>
+  <script src="script.js"></script>
+</body>
+</html>
