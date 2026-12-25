@@ -25,3 +25,10 @@ Tambahkan `?to=` di akhir link, contoh: `https://feby-jerry-wedding.github.io/?t
 
 ## Pratinjau link di WhatsApp
 Alamat gambar pratinjau ada di `og:image` pada `index.html`. Ubah jika alamat web berganti.
+
+## Langit lentera 3D
+Kode sumbernya `langit.js`, sedangkan yang dipakai web adalah `langit.min.js` (sudah digabung dengan three.js). Setelah mengubah `langit.js`, pasang `three` dan `esbuild` lewat npm di folder lain, salin `langit.js` ke sana, lalu jalankan:
+
+`npx esbuild langit.js --bundle --minify --format=esm --legal-comments=eof --outfile=langit.min.js`
+
+Salin hasilnya kembali ke sini, lalu naikkan angka `?v=` pada `script.js` dan `index.html`.

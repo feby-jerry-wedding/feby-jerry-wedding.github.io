@@ -142,18 +142,19 @@ if (D.wishesUrl) {
   $("wishes").hidden = false;
 }
 $("formNote").textContent = D.wishesUrl ? "Nama dan ucapan Anda akan tampil di bawah. Status kehadiran hanya dilihat mempelai." : D.whatsappNumber ? "WhatsApp akan terbuka dengan pesan yang sudah terisi." : `WhatsApp akan terbuka. Pilih kontak ${D.bride} atau ${D.groom}, lalu kirim.`;
-let wishes = [], shown = 8;
+let wishes = [], shown = 9, sky;
 function renderWishes() {
-  $("wishTitle").textContent = wishes.length ? `${wishes.length} ucapan dan doa` : "Ucapan dan doa";
+  $("wishTitle").textContent = wishes.length ? `${wishes.length} ucapan dan doa` : "";
   $("wishNote").hidden = wishes.length > 0;
   $("wishNote").textContent = "Jadilah yang pertama menuliskan ucapan dan doa.";
   $("wishList").replaceChildren(...wishes.slice(0, shown).map(w => {
     const li = document.createElement("li"), name = document.createElement("strong"), text = document.createElement("p"), time = document.createElement("time");
     name.textContent = w.nama; text.textContent = w.ucapan;
     if (w.waktu) time.textContent = new Date(w.waktu).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-    li.append(name, time, text); return li;
+    li.append(text, name, time); return li;
   }));
   $("wishMore").hidden = wishes.length <= shown;
+  if (sky) sky.setCount(wishes.length);
 }
 $("wishMore").onclick = () => { shown += 20; renderWishes(); };
 async function callWishes(options) {
@@ -163,14 +164,30 @@ async function callWishes(options) {
 }
 if (D.wishesUrl) callWishes().catch(() => { $("wishNote").textContent = "Ucapan belum dapat dimuat. Coba muat ulang halaman ini."; });
 
+/* Langit lentera 3D: baru dimuat saat tamu mendekati bagian ucapan. Tanpa WebGL, latar langit biasa tetap tampil. */
+if (D.wishesUrl) {
+  const near = new IntersectionObserver(async e => {
+    if (!e.some(x => x.isIntersecting)) return;
+    near.disconnect();
+    try { sky = (await import("./langit.min.js?v=1")).createSky($("sky"), calm); sky.setCount(wishes.length); } catch { $("sky").remove(); }
+  }, { rootMargin: "900px" });
+  near.observe($("wishes"));
+}
+
 async function sendWish() {
   const btn = $("rsvpSend"), note = $("formNote");
   btn.disabled = true; btn.textContent = "Mengirim…";
   try {
     // Tanpa header JSON, supaya browser tidak mengirim preflight yang ditolak Apps Script
     await callWishes({ method: "POST", body: JSON.stringify({ nama: $("rsvpName").value.trim(), hadir: document.querySelector("[name=status]:checked").value, ucapan: $("rsvpMessage").value.trim(), situs: $("rsvpSite").value }) });
+    const wished = $("rsvpMessage").value.trim();
     $("rsvpMessage").value = "";
     note.textContent = "Terima kasih, konfirmasi Anda sudah kami terima.";
+    if (wished) {
+      if ($("wishList").firstChild) $("wishList").firstChild.classList.add("new");
+      $("wishes").scrollIntoView({ behavior: calm ? "instant" : "smooth" });
+      if (sky && !calm) setTimeout(() => sky.launch(), 700);
+    }
   } catch { note.textContent = "Belum terkirim. Periksa koneksi internet, lalu coba lagi."; }
   btn.disabled = false; btn.textContent = "Kirim";
 }

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -127,12 +127,18 @@
         <button class="btn dark" id="rsvpSend" type="submit">Kirim lewat WhatsApp</button>
         <p class="note" id="formNote" role="status"></p>
       </form>
-      <div class="wishes" id="wishes" hidden>
-        <h3 id="wishTitle">Ucapan dan doa</h3>
-        <p class="note" id="wishNote">Memuat ucapan…</p>
-        <ul id="wishList"></ul>
-        <button class="btn ghost" id="wishMore" type="button" hidden>Tampilkan ucapan lainnya</button>
-      </div>
+    </section>
+
+    <section class="wishes" id="wishes" hidden>
+      <div class="sky" aria-hidden="true"><canvas id="sky"></canvas></div>
+      <header>
+        <h2 class="rv">Lentera doa</h2>
+        <p class="lead rv">Setiap ucapan dan doa Anda menyalakan satu lentera di langit ini.</p>
+        <p class="total" id="wishTitle"></p>
+      </header>
+      <p id="wishNote">Memuat ucapan…</p>
+      <ul id="wishList"></ul>
+      <button class="btn line" id="wishMore" type="button" hidden>Tampilkan ucapan lainnya</button>
     </section>
 
     <section class="closing">
@@ -152,6 +158,6 @@
     <a href="#rsvp"><svg><use href="#i-mail"/></svg>RSVP</a>
     <button id="music" type="button" aria-label="Musik latar" aria-pressed="false"><span class="eq"><i></i><i></i><i></i></span>Musik</button>
   </nav>
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
