@@ -32,7 +32,7 @@ const weddingData = {
   whatsappNumber: "",
   // Alamat Web App Google Apps Script (berakhiran /exec). Jika kosong, RSVP memakai WhatsApp
   // dan daftar ucapan disembunyikan. Cara membuatnya ada di README.
-  wishesUrl: "",
+  wishesUrl: "https://script.google.com/macros/s/AKfycbz0nRuV_RpGiCnvefVKMGyP5Wv7jXmWu2tw4kE_bVUG2W6X_uNUkBaphW28g40FKBXc1A/exec",
   music: "music/lagu.mp3"
 };
 
