@@ -30,6 +30,9 @@ const weddingData = {
 
   // Nomor penerima RSVP, contoh 62812xxxxxxxx. Jika kosong, tamu memilih sendiri kontak di WhatsApp.
   whatsappNumber: "",
+  // Alamat Web App Google Apps Script (berakhiran /exec). Jika kosong, RSVP memakai WhatsApp
+  // dan daftar ucapan disembunyikan. Cara membuatnya ada di README.
+  wishesUrl: "",
   music: "music/lagu.mp3"
 };
 
@@ -132,10 +135,50 @@ $("intro").addEventListener("click", () => {
   setTimeout(() => gate.remove(), 2200);
 });
 
-/* RSVP lewat WhatsApp */
-$("formNote").textContent = D.whatsappNumber ? "WhatsApp akan terbuka dengan pesan yang sudah terisi." : `WhatsApp akan terbuka. Pilih kontak ${D.bride} atau ${D.groom}, lalu kirim.`;
+/* RSVP dan ucapan: tersimpan di Google Sheet, atau lewat WhatsApp jika wishesUrl kosong */
+if (D.wishesUrl) {
+  $("rsvpTitle").textContent = "Kehadiran dan ucapan";
+  $("rsvpSend").textContent = "Kirim";
+  $("wishes").hidden = false;
+}
+$("formNote").textContent = D.wishesUrl ? "Nama dan ucapan Anda akan tampil di bawah. Status kehadiran hanya dilihat mempelai." : D.whatsappNumber ? "WhatsApp akan terbuka dengan pesan yang sudah terisi." : `WhatsApp akan terbuka. Pilih kontak ${D.bride} atau ${D.groom}, lalu kirim.`;
+let wishes = [], shown = 8;
+function renderWishes() {
+  $("wishTitle").textContent = wishes.length ? `${wishes.length} ucapan dan doa` : "Ucapan dan doa";
+  $("wishNote").hidden = wishes.length > 0;
+  $("wishNote").textContent = "Jadilah yang pertama menuliskan ucapan dan doa.";
+  $("wishList").replaceChildren(...wishes.slice(0, shown).map(w => {
+    const li = document.createElement("li"), name = document.createElement("strong"), text = document.createElement("p"), time = document.createElement("time");
+    name.textContent = w.nama; text.textContent = w.ucapan;
+    if (w.waktu) time.textContent = new Date(w.waktu).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    li.append(name, time, text); return li;
+  }));
+  $("wishMore").hidden = wishes.length <= shown;
+}
+$("wishMore").onclick = () => { shown += 20; renderWishes(); };
+async function callWishes(options) {
+  const r = await (await fetch(D.wishesUrl, options)).json();
+  if (!r.ok) throw new Error("ditolak");
+  wishes = r.daftar; renderWishes();
+}
+if (D.wishesUrl) callWishes().catch(() => { $("wishNote").textContent = "Ucapan belum dapat dimuat. Coba muat ulang halaman ini."; });
+
+async function sendWish() {
+  const btn = $("rsvpSend"), note = $("formNote");
+  btn.disabled = true; btn.textContent = "Mengirim…";
+  try {
+    // Tanpa header JSON, supaya browser tidak mengirim preflight yang ditolak Apps Script
+    await callWishes({ method: "POST", body: JSON.stringify({ nama: $("rsvpName").value.trim(), hadir: document.querySelector("[name=status]:checked").value, ucapan: $("rsvpMessage").value.trim(), situs: $("rsvpSite").value }) });
+    $("rsvpMessage").value = "";
+    note.textContent = "Terima kasih, konfirmasi Anda sudah kami terima.";
+  } catch { note.textContent = "Belum terkirim. Periksa koneksi internet, lalu coba lagi."; }
+  btn.disabled = false; btn.textContent = "Kirim";
+}
+
 $("rsvpForm").addEventListener("submit", e => {
   e.preventDefault();
+  if (!$("rsvpName").value.trim()) { $("rsvpName").value = ""; $("rsvpName").reportValidity(); return; }
+  if (D.wishesUrl) return sendWish();
   const msg = $("rsvpMessage").value.trim(), status = document.querySelector("[name=status]:checked").value;
   const text = `Konfirmasi undangan ${D.bride} & ${D.groom}\nNama: ${$("rsvpName").value.trim()}\nKehadiran: ${status}` + (msg ? `\nUcapan: ${msg}` : "");
   open(`https://wa.me/${D.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener");

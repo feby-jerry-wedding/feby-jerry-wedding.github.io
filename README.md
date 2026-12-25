@@ -7,10 +7,20 @@ Semua data ada di bagian `weddingData` paling atas pada `script.js`: nama, orang
 
 - **Foto mempelai:** simpan di folder `images`, lalu isi `bridePhoto` dan `groomPhoto` (foto tegak 3:4). Jika kosong, tampil huruf inisial.
 - **Galeri:** isi `gallery`, contoh `["images/1.jpg", "images/2.jpg"]`. Jika kosong, bagian galeri disembunyikan.
-- **RSVP:** isi `whatsappNumber`, contoh `62812xxxxxxxx`. Jika kosong, tamu memilih sendiri kontak tujuan di WhatsApp.
+- **RSVP lewat WhatsApp (jika ucapan belum aktif):** isi `whatsappNumber`, contoh `62812xxxxxxxx`. Jika kosong, tamu memilih sendiri kontak tujuan di WhatsApp.
 - **Musik:** ganti `music/lagu.mp3`. Gunakan lagu yang Anda punya izin pakainya.
 
+## Mengaktifkan ucapan dan doa
+1. Buat Google Sheet baru, lalu buka **Ekstensi > Apps Script**.
+2. Hapus isi yang ada, tempel seluruh isi `ucapan-google-sheet.gs`, lalu simpan.
+3. Klik **Deploy > New deployment**, pilih jenis **Web app**. Isi *Execute as*: **Me**, dan *Who has access*: **Anyone**.
+4. Klik **Deploy**, beri izin, lalu salin alamat yang berakhiran `/exec` ke `wishesUrl` pada `script.js`.
+
+Nama, kehadiran, dan ucapan masuk ke lembar "Ucapan". Untuk menyembunyikan ucapan, isi kolom **Sembunyikan** dengan `x`.
+
 ## Nama tamu
+Buka `tamu.html` di web undangan, tempel daftar nama, lalu kirim lewat WhatsApp. Cara manual:
+
 Tambahkan `?to=` di akhir link, contoh: `https://feby-jerry-wedding.github.io/?to=Bapak%20Andi%20%26%20Keluarga`
 
 ## Pratinjau link di WhatsApp

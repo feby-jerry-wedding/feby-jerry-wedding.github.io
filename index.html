@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -111,21 +111,28 @@
     </section>
 
     <section class="rsvp" id="rsvp">
-      <h2 class="rv">Konfirmasi kehadiran</h2>
+      <h2 class="rv" id="rsvpTitle">Konfirmasi kehadiran</h2>
       <p class="lead rv">Bantu kami mempersiapkan hari bahagia ini dengan mengonfirmasi kehadiran Anda.</p>
       <form id="rsvpForm" class="rv">
         <label for="rsvpName">Nama</label>
-        <input id="rsvpName" type="text" autocomplete="name" placeholder="Nama Anda" required>
+        <input id="rsvpName" type="text" autocomplete="name" placeholder="Nama Anda" maxlength="80" required>
         <fieldset>
           <legend>Apakah Anda dapat hadir?</legend>
           <label><input type="radio" name="status" value="Hadir" required><span>Ya, saya hadir</span></label>
           <label><input type="radio" name="status" value="Belum dapat hadir"><span>Belum dapat hadir</span></label>
         </fieldset>
         <label for="rsvpMessage">Ucapan dan doa (opsional)</label>
-        <textarea id="rsvpMessage" rows="4" placeholder="Tuliskan ucapan dan doa"></textarea>
-        <button class="btn dark" type="submit">Kirim lewat WhatsApp</button>
-        <p class="note" id="formNote"></p>
+        <textarea id="rsvpMessage" rows="4" maxlength="600" placeholder="Tuliskan ucapan dan doa"></textarea>
+        <input class="trap" id="rsvpSite" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn dark" id="rsvpSend" type="submit">Kirim lewat WhatsApp</button>
+        <p class="note" id="formNote" role="status"></p>
       </form>
+      <div class="wishes" id="wishes" hidden>
+        <h3 id="wishTitle">Ucapan dan doa</h3>
+        <p class="note" id="wishNote">Memuat ucapan…</p>
+        <ul id="wishList"></ul>
+        <button class="btn ghost" id="wishMore" type="button" hidden>Tampilkan ucapan lainnya</button>
+      </div>
     </section>
 
     <section class="closing">
@@ -145,6 +152,6 @@
     <a href="#rsvp"><svg><use href="#i-mail"/></svg>RSVP</a>
     <button id="music" type="button" aria-label="Musik latar" aria-pressed="false"><span class="eq"><i></i><i></i><i></i></span>Musik</button>
   </nav>
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>

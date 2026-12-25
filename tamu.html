@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#351526">
+  <title>Kirim Undangan Feby &amp; Jerry</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <style>
+    body{background:var(--rose)}
+    .alat{max-width:680px;margin:auto;padding:48px 20px 80px}
+    .alat h1{font:500 clamp(36px,8vw,50px)/1.1 var(--serif);color:var(--plum)}
+    .alat h1+p{margin:12px 0 32px;color:var(--soft)}
+    .alat label{display:block;font-weight:600;margin-bottom:4px}
+    .alat .note{color:var(--soft);margin-bottom:10px}
+    .alat textarea{margin-bottom:26px}
+    .alat summary{cursor:pointer;font-weight:600;margin-bottom:12px}
+    .alat h2{font-size:34px;font-variant-numeric:lining-nums;margin:14px 0 4px}
+    .alat ul{list-style:none;margin-top:16px}
+    .alat li{padding:18px 0;border-top:1px solid #b9949b88}
+    .alat li strong{display:block;font:600 24px/1.25 var(--serif);overflow-wrap:anywhere}
+    .alat .baris{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .alat .baris .btn{flex:1 1 150px;min-height:48px;padding:10px 18px}
+    .status{color:var(--olive);font-weight:600;font-size:15px}
+    .alat :focus-visible{outline-color:var(--wine)}
+  </style>
+</head>
+<body>
+  <main class="alat">
+    <h1>Kirim undangan</h1>
+    <p>Tulis nama tamu, lalu kirim satu per satu. Setiap tamu mendapat link dengan namanya sendiri di sampul undangan.</p>
+
+    <label for="names">Daftar tamu</label>
+    <p class="note" id="namesHelp">Satu tamu per baris. Nomor WhatsApp boleh ditambahkan setelah koma.</p>
+    <textarea id="names" rows="7" aria-describedby="namesHelp" placeholder="Bapak Andi &amp; Keluarga&#10;Ibu Maria, 081234567890"></textarea>
+
+    <details>
+      <summary>Ubah isi pesan</summary>
+      <p class="note" id="msgHelp">{nama} dan {link} terisi otomatis untuk setiap tamu.</p>
+      <textarea id="msg" rows="13" aria-label="Isi pesan" aria-describedby="msgHelp"></textarea>
+    </details>
+
+    <h2 id="total">Belum ada tamu</h2>
+    <p class="note">Daftar ini hanya tersimpan di perangkat dan browser ini.</p>
+    <ul id="list"></ul>
+  </main>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const base = location.protocol.startsWith("http") ? new URL("./", location.href).href : "https://feby-jerry-wedding.github.io/";
+    const DEFAULT = `Kepada Yth.
+Bapak/Ibu/Saudara/i
+*{nama}*
+
+Dengan penuh sukacita, kami mengundang Anda untuk hadir dalam pemberkatan pernikahan kami, *Feby & Jerry*.
+
+Rabu, 17 Februari 2027
+Pukul 10.00 WIT, GMS Masohi
+
+Undangan lengkap dapat dibuka di sini:
+{link}
+
+Kehadiran dan doa Anda sangat berarti bagi kami. Terima kasih.`;
+    const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    let sent = load("fj-sent", []);
+    $("names").value = load("fj-names", "");
+    $("msg").value = load("fj-msg", DEFAULT);
+
+    // Tanda baca ikut dikodekan supaya WhatsApp tidak memotong link, misalnya pada "S.Pd."
+    const enc = s => encodeURIComponent(s).replace(/[!'()*.~_]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+    const parse = line => {
+      const m = line.match(/^(.*?)\s*[,;\t]\s*(\+?\d[\d\s-]{7,})$/);
+      const phone = m ? m[2].replace(/\D/g, "").replace(/^0/, "62") : "";
+      return { name: (m ? m[1] : line).trim(), phone };
+    };
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+    function render() {
+      const seen = new Set();
+      const guests = $("names").value.split("\n").map(l => parse(l.trim())).filter(g => g.name && !seen.has(g.name) && seen.add(g.name));
+      const count = () => { $("total").textContent = guests.length ? `${guests.length} tamu, ${guests.filter(g => sent.includes(g.name)).length} sudah dibuka di WhatsApp` : "Belum ada tamu"; };
+      $("list").replaceChildren(...guests.map(g => {
+        const link = base + "?to=" + enc(g.name);
+        const text = () => $("msg").value.replace(/\{nama\}|\{link\}/g, k => k === "{nama}" ? g.name : link);
+        const li = el("li"), row = el("div", "baris"), status = el("span", "status", sent.includes(g.name) ? "Sudah dibuka di WhatsApp" : "");
+        const wa = el("a", "btn dark", "Kirim WhatsApp"), copy = el("button", "btn ghost", "Salin pesan"), see = el("a", "btn ghost", "Lihat undangan");
+        wa.target = see.target = "_blank"; wa.rel = see.rel = "noopener"; see.href = link; copy.type = "button";
+        wa.href = `https://wa.me/${g.phone}?text=${encodeURIComponent(text())}`;
+        wa.onclick = () => { if (!sent.includes(g.name)) sent.push(g.name); save("fj-sent", sent); status.textContent = "Sudah dibuka di WhatsApp"; count(); };
+        copy.onclick = async () => {
+          try { await navigator.clipboard.writeText(text()); copy.textContent = "Tersalin"; } catch { copy.textContent = "Gagal menyalin"; }
+          setTimeout(() => { copy.textContent = "Salin pesan"; }, 1800);
+        };
+        row.append(wa, copy, see); li.append(el("strong", "", g.name), status, row);
+        return li;
+      }));
+      count();
+    }
+    $("names").oninput = () => { save("fj-names", $("names").value); render(); };
+    $("msg").oninput = () => { save("fj-msg", $("msg").value); render(); };
+    render();
+  })();
+  </script>
+</body>
+</html>
