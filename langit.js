@@ -102,18 +102,19 @@ export function createSky(canvas, still) {
     const dt = (now - last) / 1000; last = now;
     // Di HP yang lambat, resolusi langit diturunkan supaya gerakannya tetap halus
     slow = dt > .034 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 45 && !light) { light = true; fit(); }
+    if (slow > 45 && !light) { light = true; resize(); }
     place(Math.min(.1, dt));
     renderer.render(scene, camera);
-    if (!still) frame = requestAnimationFrame(draw);
+    if (!still && !frame) frame = requestAnimationFrame(draw);
   }
   const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(draw); } };
-  const fit = () => {
+  const resize = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     ratio.value = light ? 1 : Math.min(devicePixelRatio, small ? 1.75 : 1.5);
     renderer.setPixelRatio(ratio.value); renderer.setSize(w, h, false);
-    camera.aspect = hw = w / h; camera.updateProjectionMatrix(); wake();
+    camera.aspect = hw = w / h; camera.updateProjectionMatrix();
   };
+  const fit = () => { resize(); wake(); };
   new ResizeObserver(fit).observe(canvas);
   new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; if (visible) wake(); }).observe(canvas);
   document.addEventListener("visibilitychange", wake);

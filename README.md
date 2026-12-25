@@ -32,3 +32,16 @@ Kode sumbernya `langit.js`, sedangkan yang dipakai web adalah `langit.min.js` (s
 `npx esbuild langit.js --bundle --minify --format=esm --legal-comments=eof --outfile=langit.min.js`
 
 Salin hasilnya kembali ke sini, lalu naikkan angka `?v=` pada `script.js` dan `index.html`.
+
+## Amplop digital (siap integrasi Payment Gateway CV)
+Atur di bagian `weddingData.gift` pada `script.js`:
+- `enabled`: `true` untuk menampilkan bagian **Tanda kasih**, `false` untuk menyembunyikan.
+- `merchantName`: nama CV / penyelenggara pembayaran yang tampil di catatan checkout.
+- `presets`: daftar nominal cepat (dalam Rupiah).
+- `accounts`: daftar rekening manual opsional untuk tampilan *Atau transfer langsung*, contoh:
+  `{ bank: "BCA", number: "1234567890", name: "Feby Rumailay" }`
+- `paymentEndpoint`: URL backend Anda yang memanggil API payment gateway CV (Xendit, Midtrans, Duitku, Tripay, dll.).
+  - **Request** (`POST application/json`): `{ orderId, amount, method, senderName, anonymous, phone, message, couple }`
+    (`method`: `QRIS`, `VA_BCA`, `VA_MANDIRI`, `VA_BNI`, `VA_BRI`, `EW_GOPAY`, `EW_OVO`, `EW_DANA`, `EW_SHOPEEPAY`)
+  - **Response JSON**: `{ ok: true, checkoutUrl: "https://..." }` **atau** `{ ok: true, vaNumber: "...", qrUrl: "https://..." }`
+  - Jangan pernah menaruh API key / secret key payment gateway langsung di `script.js` — proses pembuatan invoice harus selalu dilakukan di server/backend CV Anda.

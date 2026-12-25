@@ -33,7 +33,23 @@ const weddingData = {
   // Alamat Web App Google Apps Script (berakhiran /exec). Jika kosong, RSVP memakai WhatsApp
   // dan daftar ucapan disembunyikan. Cara membuatnya ada di README.
   wishesUrl: "https://script.google.com/macros/s/AKfycbz0nRuV_RpGiCnvefVKMGyP5Wv7jXmWu2tw4kE_bVUG2W6X_uNUkBaphW28g40FKBXc1A/exec",
-  music: "music/lagu.mp3"
+  music: "music/lagu.mp3",
+
+  // Amplop Digital (model checkout 3 langkah ala IndoInvite, siap dihubungkan ke Payment Gateway CV)
+  gift: {
+    enabled: true,
+    // Nama CV / penyelenggara pembayaran yang tampil di catatan checkout (opsional)
+    merchantName: "",
+    // URL backend payment gateway CV Anda (mis. endpoint Xendit / Midtrans / Duitku / Tripay).
+    // Jika kosong, alur pembayaran tetap bisa dicoba dalam mode pratinjau + opsi rekening manual.
+    paymentEndpoint: "",
+    // Pilihan nominal cepat (dalam Rupiah)
+    presets: [50000, 100000, 200000, 300000, 500000, 1000000],
+    minAmount: 10000,
+    // Rekening bank / e-wallet opsional untuk opsi "Atau transfer langsung"
+    // Contoh: { bank: "BCA", number: "1234567890", name: "Feby Rumailay" }
+    accounts: []
+  }
 };
 
 (() => {
@@ -169,24 +185,26 @@ if (D.wishesUrl) {
   const near = new IntersectionObserver(async e => {
     if (!e.some(x => x.isIntersecting)) return;
     near.disconnect();
-    try { sky = (await import("./langit.min.js?v=1")).createSky($("sky"), calm); sky.setCount(wishes.length); } catch { $("sky").remove(); }
+    try { sky = (await import("./langit.min.js?v=2")).createSky($("sky"), calm); sky.setCount(wishes.length); } catch { $("sky").remove(); }
   }, { rootMargin: "900px" });
   near.observe($("wishes"));
 }
 
 async function sendWish() {
   const btn = $("rsvpSend"), note = $("formNote");
+  const prevLen = wishes.length, prevFirst = wishes[0] ? JSON.stringify(wishes[0]) : "";
   btn.disabled = true; btn.textContent = "Mengirim…";
   try {
     // Tanpa header JSON, supaya browser tidak mengirim preflight yang ditolak Apps Script
     await callWishes({ method: "POST", body: JSON.stringify({ nama: $("rsvpName").value.trim(), hadir: document.querySelector("[name=status]:checked").value, ucapan: $("rsvpMessage").value.trim(), situs: $("rsvpSite").value }) });
     const wished = $("rsvpMessage").value.trim();
+    const isNew = wishes.length > prevLen || (wishes[0] && JSON.stringify(wishes[0]) !== prevFirst);
     $("rsvpMessage").value = "";
     note.textContent = "Terima kasih, konfirmasi Anda sudah kami terima.";
     if (wished) {
-      if ($("wishList").firstChild) $("wishList").firstChild.classList.add("new");
+      if (isNew && $("wishList").firstChild) $("wishList").firstChild.classList.add("new");
       $("wishes").scrollIntoView({ behavior: calm ? "instant" : "smooth" });
-      if (sky && !calm) setTimeout(() => sky.launch(), 700);
+      if (isNew && sky && !calm) setTimeout(() => sky.launch(), 700);
     }
   } catch { note.textContent = "Belum terkirim. Periksa koneksi internet, lalu coba lagi."; }
   btn.disabled = false; btn.textContent = "Kirim";
@@ -200,4 +218,273 @@ $("rsvpForm").addEventListener("submit", e => {
   const text = `Konfirmasi undangan ${D.bride} & ${D.groom}\nNama: ${$("rsvpName").value.trim()}\nKehadiran: ${status}` + (msg ? `\nUcapan: ${msg}` : "");
   open(`https://wa.me/${D.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 });
+
+/* Amplop Digital (checkout 3 langkah siap integrasi payment gateway CV) */
+const G = D.gift;
+if (G && G.enabled) {
+  $("gift").hidden = false;
+  const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+  const METHOD_LABEL = {
+    QRIS: "QRIS",
+    VA_BCA: "BCA Virtual Account",
+    VA_MANDIRI: "Mandiri Virtual Account",
+    VA_BNI: "BNI Virtual Account",
+    VA_BRI: "BRI Virtual Account",
+    EW_GOPAY: "GoPay",
+    EW_OVO: "OVO",
+    EW_DANA: "DANA",
+    EW_SHOPEEPAY: "ShopeePay"
+  };
+  const copyText = async (text, btn) => {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+      document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    if (!btn || btn.classList.contains("ok")) return;
+    const old = btn.innerHTML;
+    btn.classList.add("ok"); btn.textContent = "Tersalin";
+    setTimeout(() => { btn.classList.remove("ok"); btn.innerHTML = old; }, 1800);
+  };
+  const renderAccountItem = acc => {
+    const li = document.createElement("li"), info = document.createElement("div");
+    const bank = document.createElement("div"); bank.className = "gift-acc-bank"; bank.textContent = acc.bank;
+    const num = document.createElement("div"); num.className = "gift-acc-num"; num.textContent = acc.number;
+    const name = document.createElement("div"); name.className = "gift-acc-name"; name.textContent = "a.n. " + acc.name;
+    info.append(bank, num, name);
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "gift-copy";
+    btn.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg>Salin';
+    btn.onclick = () => copyText(String(acc.number).replace(/\s+/g, ""), btn);
+    li.append(info, btn);
+    return li;
+  };
+
+  $("giftCardNote").textContent = G.paymentEndpoint
+    ? `Pembayaran diproses aman melalui ${G.merchantName || "payment gateway resmi"}.`
+    : "Sistem pembayaran otomatis (Payment Gateway CV) sedang disiapkan — Anda tetap bisa mencoba alur pengirimannya.";
+  $("giftTerms").textContent = G.paymentEndpoint
+    ? `Transaksi diproses melalui ${G.merchantName || "payment gateway resmi"}. Pastikan nominal dan metode pembayaran sudah sesuai.`
+    : "Mode pratinjau: belum ada transaksi nyata yang diproses sampai endpoint Payment Gateway CV dihubungkan.";
+  $("giftSumTo").textContent = `${D.bride} & ${D.groom}`;
+
+  if (Array.isArray(G.accounts) && G.accounts.length) {
+    $("giftDirect").hidden = false;
+    G.accounts.forEach(acc => $("giftAccounts").append(renderAccountItem(acc)));
+  }
+
+  let step = 1, amount = G.presets[1] || G.presets[0] || 100000, lastFocus = null;
+  const presets = G.presets.map(val => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "gift-preset"; b.dataset.val = val; b.textContent = rp(val);
+    b.onclick = () => {
+      amount = val; $("giftCustom").value = ""; $("giftErr1").textContent = "";
+      syncPresets(); syncTotal();
+    };
+    $("giftPresets").append(b);
+    return b;
+  });
+  const syncPresets = () => presets.forEach(b => b.classList.toggle("on", Number(b.dataset.val) === amount && !$("giftCustom").value));
+  const syncTotal = () => {
+    $("giftTotal").textContent = $("giftChipAmt").textContent = $("giftSumAmt").textContent = rp(amount);
+  };
+  $("giftCustom").addEventListener("input", e => {
+    const digits = e.target.value.replace(/\D/g, "");
+    e.target.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+    amount = digits ? Number(digits) : 0;
+    $("giftErr1").textContent = "";
+    syncPresets(); syncTotal();
+  });
+  $("giftAnon").addEventListener("change", e => {
+    $("giftName").disabled = e.target.checked;
+    if (e.target.checked) $("giftErr2").textContent = "";
+  });
+  $("giftSenderForm").addEventListener("submit", e => { e.preventDefault(); $("giftNext").click(); });
+  if (guest && !$("giftName").value) $("giftName").value = guest;
+  syncPresets(); syncTotal();
+
+  const titles = ["", "Pilih nominal", "Data pengirim", "Metode pembayaran", "Instruksi pembayaran"];
+  const setStep = n => {
+    step = n;
+    $("giftModalTitle").textContent = titles[n];
+    all("#giftModal .gift-pane").forEach(p => { p.hidden = Number(p.dataset.step) !== n; });
+    all("#giftSteps li").forEach((li, i) => {
+      li.classList.toggle("on", i + 1 === n);
+      li.classList.toggle("done", i + 1 < n);
+    });
+    $("giftSteps").hidden = n === 4;
+    $("giftFoot").hidden = n === 4;
+    $("giftBack").hidden = n === 1;
+    $("giftNext").disabled = false;
+    $("giftNext").textContent = n === 1 ? "Lanjutkan" : n === 2 ? "Pilih Pembayaran" : "Bayar Sekarang";
+    const body = document.querySelector("#giftModal .gift-body");
+    if (body) body.scrollTop = 0;
+  };
+
+  const openModal = () => {
+    lastFocus = document.activeElement;
+    setStep(1);
+    $("giftModal").hidden = false;
+    document.body.classList.add("modal-open");
+    $("giftModal").querySelector(".gift-close").focus();
+  };
+  const closeModal = () => {
+    $("giftModal").hidden = true;
+    document.body.classList.remove("modal-open");
+    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+  };
+  $("openGift").onclick = openModal;
+  all("[data-gift-close]").forEach(el => { el.onclick = closeModal; });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("giftModal").hidden) closeModal(); });
+  $("giftEditAmt").onclick = () => setStep(1);
+  $("giftBack").onclick = () => { if (step > 1) setStep(step - 1); };
+
+  const mkRow = (label, value) => {
+    const d = document.createElement("div"), s = document.createElement("span"), b = document.createElement("b");
+    s.textContent = label; b.textContent = value; d.append(s, b); return d;
+  };
+  const showResult = ({ wait, title, desc, order, methodLabel, vaNumber, qrUrl, checkoutUrl }) => {
+    const wrap = $("giftResult"); wrap.replaceChildren();
+    const ic = document.createElement("div"); ic.className = "gift-res-ic" + (wait ? " wait" : "");
+    ic.innerHTML = `<svg aria-hidden="true"><use href="${wait ? "#i-gift" : "#i-check"}"/></svg>`;
+    const h = document.createElement("h4"); h.textContent = title;
+    const p = document.createElement("p"); p.textContent = desc;
+    wrap.append(ic, h, p);
+
+    const safeUrl = u => { try { const p = new URL(u, location.href); return /^https?:$/.test(p.protocol) ? p.href : ""; } catch { return ""; } };
+    const safeQr = safeUrl(qrUrl), safeCheckout = safeUrl(checkoutUrl);
+    if (safeQr) {
+      const img = document.createElement("img"); img.className = "gift-qr"; img.src = safeQr; img.alt = "Kode QR pembayaran QRIS";
+      wrap.append(img);
+    }
+    if (vaNumber) {
+      const va = document.createElement("div"); va.className = "gift-va";
+      const lbl = document.createElement("span"); lbl.textContent = methodLabel;
+      const num = document.createElement("strong"); num.textContent = vaNumber;
+      const cp = document.createElement("button"); cp.type = "button"; cp.className = "gift-copy";
+      cp.innerHTML = '<svg aria-hidden="true"><use href="#i-copy"/></svg>Salin Nomor';
+      cp.onclick = () => copyText(vaNumber, cp);
+      va.append(lbl, num, cp); wrap.append(va);
+    }
+
+    const box = document.createElement("div"); box.className = "gift-res-box";
+    box.append(
+      mkRow("No. Referensi", order.orderId),
+      mkRow("Pengirim", order.senderName),
+      mkRow("Metode", methodLabel),
+      mkRow("Total", rp(order.amount))
+    );
+    if (order.message) box.append(mkRow("Pesan", order.message));
+    wrap.append(box);
+
+    if (wait && Array.isArray(G.accounts) && G.accounts.length) {
+      const ul = document.createElement("ul"); ul.className = "gift-accounts";
+      G.accounts.forEach(acc => ul.append(renderAccountItem(acc)));
+      wrap.append(ul);
+    }
+
+    const acts = document.createElement("div"); acts.className = "gift-res-acts";
+    if (safeCheckout) {
+      const pay = document.createElement("a"); pay.className = "btn dark"; pay.href = safeCheckout; pay.target = "_blank"; pay.rel = "noopener";
+      pay.textContent = "Buka Halaman Pembayaran";
+      acts.append(pay);
+    } else if (wait) {
+      const waText = `Halo ${D.bride} & ${D.groom}, saya ingin mengirim tanda kasih sebesar ${rp(order.amount)} (${methodLabel}).\nNama: ${order.senderName}\nRef: ${order.orderId}` + (order.message ? `\nPesan: ${order.message}` : "");
+      const wa = document.createElement("a"); wa.className = "btn dark";
+      wa.href = `https://wa.me/${D.whatsappNumber}?text=${encodeURIComponent(waText)}`; wa.target = "_blank"; wa.rel = "noopener";
+      wa.textContent = "Konfirmasi lewat WhatsApp";
+      acts.append(wa);
+    }
+    const done = document.createElement("button"); done.type = "button"; done.className = "btn ghost"; done.textContent = "Selesai";
+    done.onclick = closeModal;
+    acts.append(done);
+    wrap.append(acts);
+    setStep(4);
+  };
+
+  const submitGift = async () => {
+    const anon = $("giftAnon").checked;
+    const senderName = anon ? "Hamba Tuhan (Anonim)" : $("giftName").value.trim();
+    const method = (document.querySelector('[name="giftMethod"]:checked') || {}).value || "QRIS";
+    const methodLabel = METHOD_LABEL[method] || method;
+    const order = {
+      orderId: `FJ-${Date.now().toString(36).toUpperCase()}`,
+      amount,
+      method,
+      senderName,
+      anonymous: anon,
+      phone: $("giftPhone").value.trim(),
+      message: $("giftMsg").value.trim(),
+      couple: `${D.bride} & ${D.groom}`
+    };
+
+    $("giftErr3").textContent = "";
+    if (!G.paymentEndpoint) {
+      showResult({
+        wait: true,
+        title: "Siap Dihubungkan ke Gateway",
+        desc: "Alur amplop digital sudah berjalan. Setelah backend Payment Gateway CV Anda aktif, isi weddingData.gift.paymentEndpoint di script.js untuk menerima pembayaran otomatis.",
+        order,
+        methodLabel
+      });
+      return;
+    }
+
+    $("giftNext").disabled = true; $("giftNext").textContent = "Memproses…";
+    try {
+      const res = await fetch(G.paymentEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order)
+      });
+      const data = await res.json();
+      if (!res.ok || data.ok === false) throw new Error(data.message || "Gagal membuat transaksi.");
+      const checkoutUrl = data.checkoutUrl || data.invoiceUrl || "";
+      if (checkoutUrl && /^https?:\/\//i.test(checkoutUrl)) {
+        showResult({
+          wait: false,
+          title: "Transaksi Dibuat",
+          desc: "Silakan lanjutkan pembayaran pada halaman resmi payment gateway.",
+          order,
+          methodLabel,
+          checkoutUrl
+        });
+        open(checkoutUrl, "_blank", "noopener");
+      } else {
+        showResult({
+          wait: false,
+          title: "Menunggu Pembayaran",
+          desc: `Selesaikan pembayaran melalui ${methodLabel} sesuai instruksi di bawah ini.`,
+          order,
+          methodLabel,
+          vaNumber: data.vaNumber || "",
+          qrUrl: data.qrUrl || ""
+        });
+      }
+    } catch (err) {
+      $("giftErr3").textContent = err.message || "Belum dapat terhubung ke server pembayaran. Coba lagi.";
+      $("giftNext").disabled = false; $("giftNext").textContent = "Bayar Sekarang";
+    }
+  };
+
+  $("giftNext").onclick = () => {
+    if (step === 1) {
+      const min = G.minAmount || 10000;
+      if (amount < min) { $("giftErr1").textContent = `Minimal nominal tanda kasih adalah ${rp(min)}.`; return; }
+      $("giftErr1").textContent = "";
+      setStep(2);
+    } else if (step === 2) {
+      const anon = $("giftAnon").checked;
+      if (!anon && !$("giftName").value.trim()) {
+        $("giftErr2").textContent = "Mohon isi nama pengirim atau centang Anonim.";
+        $("giftName").focus();
+        return;
+      }
+      $("giftErr2").textContent = "";
+      $("giftSumFrom").textContent = anon ? "Anonim" : $("giftName").value.trim();
+      setStep(3);
+    } else if (step === 3) {
+      submitGift();
+    }
+  };
+}
 })();

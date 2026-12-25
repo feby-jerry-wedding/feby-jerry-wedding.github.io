@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -28,6 +28,10 @@
       <symbol id="i-foto" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8.5" r="1.3"/></symbol>
       <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21c-4.5-5-7-8-7-11a7 7 0 0 1 14 0c0 3-2.5 6-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+      <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-1.5-3-5-3-5-.5C7 8 9.5 7 12 7zm0 0c1.5-3 5-3 5-.5C17 8 14.5 7 12 7z"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     </g>
   </svg>
 
@@ -110,6 +114,26 @@
       <div class="photos" id="photos"></div>
     </section>
 
+    <section class="gift" id="gift" hidden>
+      <img class="spray rv" src="images/rangkaian.svg" alt="">
+      <h2 class="rv">Tanda kasih</h2>
+      <p class="lead rv">Doa restu Anda merupakan karunia terindah bagi kami. Namun apabila Anda ingin memberikan tanda kasih secara digital, dapat melalui amplop digital di bawah ini.</p>
+      <div class="gift-card rv">
+        <div class="gift-ic" aria-hidden="true"><svg><use href="#i-gift"/></svg></div>
+        <h3>Amplop Digital</h3>
+        <p class="gift-sub">Pilih nominal, lengkapi data pengirim, lalu pilih metode pembayaran yang paling nyaman.</p>
+        <ul class="gift-badges" aria-label="Metode pembayaran yang didukung">
+          <li>QRIS</li><li>Virtual Account</li><li>E-Wallet</li>
+        </ul>
+        <button class="btn dark" id="openGift" type="button"><svg><use href="#i-gift"/></svg>Kirim Amplop Digital</button>
+        <p class="note" id="giftCardNote"></p>
+      </div>
+      <div class="gift-direct rv" id="giftDirect" hidden>
+        <p class="gift-direct-title">Atau transfer langsung</p>
+        <ul class="gift-accounts" id="giftAccounts"></ul>
+      </div>
+    </section>
+
     <section class="rsvp" id="rsvp">
       <h2 class="rv" id="rsvpTitle">Konfirmasi kehadiran</h2>
       <p class="lead rv">Bantu kami mempersiapkan hari bahagia ini dengan mengonfirmasi kehadiran Anda.</p>
@@ -158,6 +182,109 @@
     <a href="#rsvp"><svg><use href="#i-mail"/></svg>RSVP</a>
     <button id="music" type="button" aria-label="Musik latar" aria-pressed="false"><span class="eq"><i></i><i></i><i></i></span>Musik</button>
   </nav>
-  <script src="script.js?v=5"></script>
+  <div class="gift-modal" id="giftModal" hidden role="dialog" aria-modal="true" aria-labelledby="giftModalTitle">
+    <div class="gift-backdrop" data-gift-close></div>
+    <div class="gift-sheet" role="document">
+      <div class="gift-handle" aria-hidden="true"></div>
+      <div class="gift-head">
+        <div>
+          <p class="gift-eyebrow">Amplop Digital</p>
+          <h3 id="giftModalTitle">Pilih nominal</h3>
+        </div>
+        <button class="gift-close" type="button" aria-label="Tutup" data-gift-close><svg><use href="#i-x"/></svg></button>
+      </div>
+      <ol class="gift-steps" id="giftSteps" aria-label="Tahapan pengiriman amplop">
+        <li class="on">1. Nominal</li><li>2. Pengirim</li><li>3. Bayar</li>
+      </ol>
+
+      <div class="gift-body">
+        <!-- Langkah 1: Pilih nominal -->
+        <div class="gift-pane" data-step="1">
+          <p class="gift-desc">Kirim tanda kasih untuk pernikahan <b data-t="bride">Feby</b> &amp; <b data-t="groom">Jerry</b>.</p>
+          <div class="gift-presets" id="giftPresets" role="group" aria-label="Pilihan nominal"></div>
+          <label class="gift-label" for="giftCustom">Nominal lainnya</label>
+          <div class="gift-money">
+            <span aria-hidden="true">Rp</span>
+            <input id="giftCustom" type="text" inputmode="numeric" autocomplete="off" placeholder="Minimal 10.000">
+          </div>
+          <p class="gift-err" id="giftErr1" role="alert"></p>
+        </div>
+
+        <!-- Langkah 2: Data pengirim -->
+        <form class="gift-pane" data-step="2" id="giftSenderForm" hidden novalidate>
+          <div class="gift-chip">
+            <span>Nominal dipilih</span>
+            <strong id="giftChipAmt">Rp0</strong>
+            <button type="button" id="giftEditAmt">Ubah</button>
+          </div>
+          <label class="gift-label" for="giftName">Nama pengirim</label>
+          <input id="giftName" type="text" maxlength="80" autocomplete="name" placeholder="Nama lengkap Anda">
+          <label class="gift-check">
+            <input id="giftAnon" type="checkbox">
+            <span>Sembunyikan nama saya (Anonim)</span>
+          </label>
+          <label class="gift-label" for="giftPhone">No. WhatsApp <small>(opsional, untuk bukti pembayaran)</small></label>
+          <input id="giftPhone" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="0812xxxxxxxx">
+          <label class="gift-label" for="giftMsg">Ucapan &amp; doa <small>(opsional)</small></label>
+          <textarea id="giftMsg" rows="3" maxlength="400" placeholder="Tuliskan doa terbaik untuk kedua mempelai"></textarea>
+          <p class="gift-err" id="giftErr2" role="alert"></p>
+        </form>
+
+        <!-- Langkah 3: Pilih metode pembayaran -->
+        <div class="gift-pane" data-step="3" hidden>
+          <div class="gift-summary">
+            <div><span>Untuk</span><b id="giftSumTo">Feby &amp; Jerry</b></div>
+            <div><span>Pengirim</span><b id="giftSumFrom">-</b></div>
+            <div class="gift-sum-total"><span>Total</span><b id="giftSumAmt">Rp0</b></div>
+          </div>
+          <p class="gift-label">Pilih metode pembayaran</p>
+          <div class="gift-methods" id="giftMethods" role="radiogroup" aria-label="Metode pembayaran">
+            <div class="gift-group-label">Rekomendasi</div>
+            <label class="gift-method">
+              <input type="radio" name="giftMethod" value="QRIS" checked>
+              <span class="gm-box">
+                <span class="gm-title">QRIS <em>Instan</em></span>
+                <span class="gm-sub">GoPay, OVO, DANA, ShopeePay, BCA, Mandiri, BRI, dll.</span>
+              </span>
+            </label>
+            <div class="gift-group-label">Virtual Account</div>
+            <div class="gift-method-grid">
+              <label class="gift-method"><input type="radio" name="giftMethod" value="VA_BCA"><span class="gm-box"><span class="gm-title">BCA VA</span></span></label>
+              <label class="gift-method"><input type="radio" name="giftMethod" value="VA_MANDIRI"><span class="gm-box"><span class="gm-title">Mandiri VA</span></span></label>
+              <label class="gift-method"><input type="radio" name="giftMethod" value="VA_BNI"><span class="gm-box"><span class="gm-title">BNI VA</span></span></label>
+              <label class="gift-method"><input type="radio" name="giftMethod" value="VA_BRI"><span class="gm-box"><span class="gm-title">BRI VA</span></span></label>
+            </div>
+            <div class="gift-group-label">E-Wallet</div>
+            <div class="gift-method-grid">
+              <label class="gift-method"><input type="radio" name="giftMethod" value="EW_GOPAY"><span class="gm-box"><span class="gm-title">GoPay</span></span></label>
+              <label class="gift-method"><input type="radio" name="giftMethod" value="EW_OVO"><span class="gm-box"><span class="gm-title">OVO</span></span></label>
+              <label class="gift-method"><input type="radio" name="giftMethod" value="EW_DANA"><span class="gm-box"><span class="gm-title">DANA</span></span></label>
+              <label class="gift-method"><input type="radio" name="giftMethod" value="EW_SHOPEEPAY"><span class="gm-box"><span class="gm-title">ShopeePay</span></span></label>
+            </div>
+          </div>
+          <p class="gift-terms" id="giftTerms"></p>
+          <p class="gift-err" id="giftErr3" role="alert"></p>
+        </div>
+
+        <!-- Langkah 4: Status / instruksi pembayaran -->
+        <div class="gift-pane" data-step="4" hidden>
+          <div class="gift-result" id="giftResult"></div>
+        </div>
+      </div>
+
+      <div class="gift-foot" id="giftFoot">
+        <div class="gift-foot-sum">
+          <span>Total tanda kasih</span>
+          <strong id="giftTotal">Rp0</strong>
+        </div>
+        <div class="gift-foot-btns">
+          <button class="btn ghost" id="giftBack" type="button" hidden>Kembali</button>
+          <button class="btn dark" id="giftNext" type="button">Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=6"></script>
 </body>
 </html>
