@@ -35,18 +35,26 @@ const weddingData = {
   wishesUrl: "https://script.google.com/macros/s/AKfycbz0nRuV_RpGiCnvefVKMGyP5Wv7jXmWu2tw4kE_bVUG2W6X_uNUkBaphW28g40FKBXc1A/exec",
   music: "music/lagu.mp3",
 
-  // Amplop Digital (model checkout 3 langkah ala IndoInvite, siap dihubungkan ke Payment Gateway CV)
+  // Stiker Ucapan Virtual (model checkout 3 langkah ala IndoInvite, siap dihubungkan ke Payment Gateway CV)
   gift: {
     enabled: true,
     // Nama CV / penyelenggara pembayaran yang tampil di catatan checkout (opsional)
     merchantName: "",
     // URL backend payment gateway CV Anda (mis. endpoint Xendit / Midtrans / Duitku / Tripay).
-    // Jika kosong, alur pembayaran tetap bisa dicoba dalam mode pratinjau + opsi rekening manual.
+    // Jika kosong, alur pemilihan & pembayaran stiker tetap bisa dicoba dalam mode pratinjau.
     paymentEndpoint: "",
-    // Pilihan nominal cepat (dalam Rupiah)
-    presets: [50000, 100000, 200000, 300000, 500000, 1000000],
-    minAmount: 10000,
-    // Rekening bank / e-wallet opsional untuk opsi "Atau transfer langsung"
+    // Koleksi stiker / kado virtual (icon: rose, candle, star, bouquet, rings, cake, crown, castle)
+    items: [
+      { id: "rose", name: "Mawar Blush", price: 35000, icon: "rose" },
+      { id: "candle", name: "Lilin Doa", price: 50000, icon: "candle" },
+      { id: "star", name: "Bintang Emas", price: 75000, icon: "star" },
+      { id: "bouquet", name: "Buket Cinta", price: 100000, icon: "bouquet" },
+      { id: "rings", name: "Cincin Abadi", price: 150000, icon: "rings" },
+      { id: "cake", name: "Kue Bahagia", price: 250000, icon: "cake" },
+      { id: "crown", name: "Mahkota Kasih", price: 500000, icon: "crown" },
+      { id: "castle", name: "Kastil Impian", price: 1000000, icon: "castle" }
+    ],
+    // Rekening bank / e-wallet opsional untuk opsi "Atau kirim tanda kasih langsung"
     // Contoh: { bank: "BCA", number: "1234567890", name: "Feby Rumailay" }
     accounts: []
   }
@@ -219,11 +227,23 @@ $("rsvpForm").addEventListener("submit", e => {
   open(`https://wa.me/${D.whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
 });
 
-/* Amplop Digital (checkout 3 langkah siap integrasi payment gateway CV) */
+/* Stiker Ucapan Virtual (checkout 3 langkah siap integrasi payment gateway CV) */
 const G = D.gift;
-if (G && G.enabled) {
+if (G && G.enabled && Array.isArray(G.items) && G.items.length) {
   $("gift").hidden = false;
   const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+  const STICKER_SVG = {
+    rose: `<svg viewBox="0 0 64 64" fill="none"><path d="M32 34v22" stroke="#66754d" stroke-width="3.2" stroke-linecap="round"/><path d="M32 45c-6-1-11-5-12-10 6 0 11 4 12 10z" fill="#93a56b"/><path d="M32 48c6-1 11-5 12-10-6 0-11 4-12 10z" fill="#66754d"/><circle cx="32" cy="23" r="13" fill="#d9adb0"/><path d="M22 21c0-6 5-10 10-10s10 4 10 10c0 7-5 12-10 12s-10-5-10-12z" fill="#e8a9b5"/><path d="M27 21a5 5 0 0 1 10 0c0 4-3 6-5 6s-5-2-5-6z" fill="#7b3049"/><path d="M30 20a2.5 2.5 0 0 1 5 0c0 2-1.5 3-2.5 3s-2.5-1-2.5-3z" fill="#d9adb0"/><circle cx="48" cy="14" r="2" fill="#e9c98a"/><circle cx="17" cy="16" r="1.5" fill="#e9c98a"/></svg>`,
+    candle: `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="18" r="12" fill="#e9c98a" opacity=".32"/><path d="M32 8c5 6 7 10 7 14a7 7 0 0 1-14 0c0-4 2-8 7-14z" fill="#e9c98a"/><path d="M32 14c2.5 3.2 3.5 5.4 3.5 7.5a3.5 3.5 0 0 1-7 0c0-2.1 1-4.3 3.5-7.5z" fill="#fff6dc"/><rect x="21" y="29" width="22" height="24" rx="5" fill="#f8f1ea" stroke="#d9adb0" stroke-width="2"/><path d="M21 34c3 3 6-2 10 1s7-3 12 0" stroke="#e9c98a" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="32" cy="54" rx="15" ry="3.5" fill="#7b3049"/></svg>`,
+    star: `<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="20" fill="#e9c98a" opacity=".2"/><path d="M32 8l5.5 16.5L54 30l-13.2 9.6L45.8 56 32 45.8 18.2 56l5-16.4L10 30l16.5-5.5z" fill="#e9c98a" stroke="#c39a5c" stroke-width="1.8" stroke-linejoin="round"/><path d="M32 16l3.2 9.6 9.8 3.4-7.6 5.6 2.8 9.4-8.2-5.8-8.2 5.8 2.8-9.4-7.6-5.6 9.8-3.4z" fill="#fff6dc" opacity=".8"/><circle cx="15" cy="14" r="2.2" fill="#e8a9b5"/><circle cx="50" cy="16" r="1.8" fill="#d9adb0"/><circle cx="51" cy="48" r="2" fill="#e9c98a"/></svg>`,
+    bouquet: `<svg viewBox="0 0 64 64" fill="none"><path d="M22 36l10 21 10-21z" fill="#f1e1dc" stroke="#c39a5c" stroke-width="1.8" stroke-linejoin="round"/><path d="M23 36c6 3 12 3 18 0" stroke="#7b3049" stroke-width="3" stroke-linecap="round"/><path d="M27 44c2-2 8-2 10 0" stroke="#e9c98a" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="28" r="6" fill="#93a56b"/><circle cx="44" cy="28" r="6" fill="#93a56b"/><circle cx="32" cy="18" r="8" fill="#e8a9b5"/><circle cx="22" cy="25" r="7" fill="#7b3049"/><circle cx="42" cy="25" r="7" fill="#d9adb0"/><circle cx="32" cy="28" r="7" fill="#fff6dc" stroke="#d9adb0" stroke-width="1.5"/><circle cx="32" cy="28" r="2.8" fill="#e9c98a"/><circle cx="22" cy="25" r="2.2" fill="#e8a9b5"/><circle cx="42" cy="25" r="2.2" fill="#7b3049"/></svg>`,
+    rings: `<svg viewBox="0 0 64 64" fill="none"><path d="M36 10l6 6-6 6-6-6z" fill="#fff6dc" stroke="#c39a5c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="36" r="13" stroke="#c39a5c" stroke-width="4.5"/><circle cx="24" cy="36" r="13" stroke="#e9c98a" stroke-width="2"/><circle cx="40" cy="36" r="13" stroke="#7b3049" stroke-width="4.5"/><circle cx="40" cy="36" r="13" stroke="#d9adb0" stroke-width="2"/><path d="M32 25.5a13 13 0 0 1 2.2 4" stroke="#e9c98a" stroke-width="4.5" stroke-linecap="round"/><path d="M16 14l1.2 3.4 3.4 1.2-3.4 1.2L16 23.2l-1.2-3.4-3.4-1.2 3.4-1.2z" fill="#e9c98a"/></svg>`,
+    cake: `<svg viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="54" rx="22" ry="4" fill="#c39a5c" opacity=".45"/><rect x="13" y="34" width="38" height="19" rx="4" fill="#f8f1ea" stroke="#d9adb0" stroke-width="1.8"/><rect x="20" y="19" width="24" height="16" rx="4" fill="#fffaf6" stroke="#d9adb0" stroke-width="1.8"/><path d="M13 40c4 3 7-2 11 1s7-3 11 0 7-3 11 0 5-1 5-1" stroke="#e8a9b5" stroke-width="3" stroke-linecap="round"/><path d="M20 24c4 3 7-2 12 1s8-2 12-1" stroke="#e9c98a" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="14" r="4" fill="#7b3049"/><circle cx="25" cy="16" r="2.8" fill="#e8a9b5"/><circle cx="39" cy="16" r="2.8" fill="#93a56b"/><circle cx="32" cy="14" r="1.2" fill="#e9c98a"/></svg>`,
+    crown: `<svg viewBox="0 0 64 64" fill="none"><path d="M11 42L8 21l14 10 10-16 10 16 14-10-3 21z" fill="#e9c98a" stroke="#c39a5c" stroke-width="2" stroke-linejoin="round"/><rect x="11" y="42" width="42" height="8" rx="3.5" fill="#7b3049" stroke="#c39a5c" stroke-width="1.8"/><circle cx="8" cy="19" r="3" fill="#e8a9b5"/><circle cx="32" cy="13" r="3.5" fill="#fff6dc" stroke="#c39a5c" stroke-width="1.5"/><circle cx="56" cy="19" r="3" fill="#e8a9b5"/><circle cx="22" cy="46" r="2" fill="#e9c98a"/><circle cx="32" cy="46" r="2.5" fill="#e8a9b5"/><circle cx="42" cy="46" r="2" fill="#e9c98a"/></svg>`,
+    castle: `<svg viewBox="0 0 64 64" fill="none"><circle cx="15" cy="14" r="2" fill="#e9c98a"/><circle cx="50" cy="16" r="2.2" fill="#e9c98a"/><path d="M12 53V31h8v22M44 53V31h8v22" fill="#f1e1dc" stroke="#7b3049" stroke-width="1.8" stroke-linejoin="round"/><rect x="20" y="25" width="24" height="28" fill="#fffaf6" stroke="#7b3049" stroke-width="1.8"/><path d="M10 31l6-11 6 11zM42 31l6-11 6 11z" fill="#d9adb0" stroke="#7b3049" stroke-width="1.6" stroke-linejoin="round"/><path d="M23 25l9-13 9 13z" fill="#7b3049"/><path d="M32 12V7" stroke="#c39a5c" stroke-width="2" stroke-linecap="round"/><path d="M32 7l6 2-6 2" fill="#e9c98a"/><path d="M27 53v-9a5 5 0 0 1 10 0v9z" fill="#e8a9b5" stroke="#7b3049" stroke-width="1.6"/><path d="M8 53h48" stroke="#c39a5c" stroke-width="2.5" stroke-linecap="round"/></svg>`
+  };
+  const artOf = icon => STICKER_SVG[icon] || STICKER_SVG.rose;
+
   const METHOD_LABEL = {
     QRIS: "QRIS",
     VA_BCA: "BCA Virtual Account",
@@ -259,11 +279,16 @@ if (G && G.enabled) {
     return li;
   };
 
+  /* Preview 3 stiker unggulan di kartu utama */
+  [G.items[0], G.items[3] || G.items[1], G.items[4] || G.items[2]].filter(Boolean).forEach(item => {
+    const s = document.createElement("span"); s.innerHTML = artOf(item.icon); $("giftShowcase").append(s);
+  });
+
   $("giftCardNote").textContent = G.paymentEndpoint
-    ? `Pembayaran diproses aman melalui ${G.merchantName || "payment gateway resmi"}.`
-    : "Sistem pembayaran otomatis (Payment Gateway CV) sedang disiapkan — Anda tetap bisa mencoba alur pengirimannya.";
+    ? `Pembelian stiker diproses aman melalui ${G.merchantName || "payment gateway resmi"}.`
+    : "Sistem pembayaran otomatis (Payment Gateway CV) sedang disiapkan — Anda tetap bisa mencoba alur pemilihan stikernya.";
   $("giftTerms").textContent = G.paymentEndpoint
-    ? `Transaksi diproses melalui ${G.merchantName || "payment gateway resmi"}. Pastikan nominal dan metode pembayaran sudah sesuai.`
+    ? `Transaksi diproses melalui ${G.merchantName || "payment gateway resmi"}. Pastikan stiker, jumlah, dan metode pembayaran sudah sesuai.`
     : "Mode pratinjau: belum ada transaksi nyata yang diproses sampai endpoint Payment Gateway CV dihubungkan.";
   $("giftSumTo").textContent = `${D.bride} & ${D.groom}`;
 
@@ -272,37 +297,50 @@ if (G && G.enabled) {
     G.accounts.forEach(acc => $("giftAccounts").append(renderAccountItem(acc)));
   }
 
-  let step = 1, amount = G.presets[1] || G.presets[0] || 100000, lastFocus = null;
-  const presets = G.presets.map(val => {
+  let step = 1, selected = G.items[0], qty = 1, lastFocus = null;
+  const totalOf = () => selected.price * qty;
+  const itemCards = G.items.map(item => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "gift-preset"; b.dataset.val = val; b.textContent = rp(val);
-    b.onclick = () => {
-      amount = val; $("giftCustom").value = ""; $("giftErr1").textContent = "";
-      syncPresets(); syncTotal();
-    };
-    $("giftPresets").append(b);
+    b.type = "button"; b.className = "gift-sticker"; b.setAttribute("role", "radio"); b.dataset.id = item.id;
+    const art = document.createElement("span"); art.className = "gs-art"; art.setAttribute("aria-hidden", "true"); art.innerHTML = artOf(item.icon);
+    const nm = document.createElement("span"); nm.className = "gs-name"; nm.textContent = item.name;
+    const pr = document.createElement("span"); pr.className = "gs-price"; pr.textContent = rp(item.price);
+    const bt = document.createElement("span"); bt.className = "gs-btn"; bt.textContent = "Pilih";
+    b.append(art, nm, pr, bt);
+    b.onclick = () => { selected = item; qty = 1; $("giftErr1").textContent = ""; syncSelection(); };
+    $("giftStickers").append(b);
     return b;
   });
-  const syncPresets = () => presets.forEach(b => b.classList.toggle("on", Number(b.dataset.val) === amount && !$("giftCustom").value));
-  const syncTotal = () => {
-    $("giftTotal").textContent = $("giftChipAmt").textContent = $("giftSumAmt").textContent = rp(amount);
+
+  const syncSelection = () => {
+    itemCards.forEach(b => {
+      const on = b.dataset.id === selected.id;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", String(on));
+      b.querySelector(".gs-btn").textContent = on ? "Terpilih" : "Pilih";
+    });
+    const label = `${selected.name} × ${qty}`, tot = totalOf();
+    $("giftPickedName").textContent = selected.name;
+    $("giftPickedUnit").textContent = `${rp(selected.price)} / stiker`;
+    $("giftQtyVal").textContent = String(qty);
+    $("giftQtyMinus").disabled = qty <= 1;
+    $("giftQtyPlus").disabled = qty >= 20;
+    $("giftTotal").textContent = $("giftChipAmt").textContent = $("giftSumAmt").textContent = rp(tot);
+    $("giftChipName").textContent = label;
+    $("giftSumItem").textContent = label;
+    $("giftChipIcon").innerHTML = artOf(selected.icon);
   };
-  $("giftCustom").addEventListener("input", e => {
-    const digits = e.target.value.replace(/\D/g, "");
-    e.target.value = digits ? Number(digits).toLocaleString("id-ID") : "";
-    amount = digits ? Number(digits) : 0;
-    $("giftErr1").textContent = "";
-    syncPresets(); syncTotal();
-  });
+  $("giftQtyMinus").onclick = () => { if (qty > 1) { qty--; syncSelection(); } };
+  $("giftQtyPlus").onclick = () => { if (qty < 20) { qty++; syncSelection(); } };
   $("giftAnon").addEventListener("change", e => {
     $("giftName").disabled = e.target.checked;
     if (e.target.checked) $("giftErr2").textContent = "";
   });
   $("giftSenderForm").addEventListener("submit", e => { e.preventDefault(); $("giftNext").click(); });
   if (guest && !$("giftName").value) $("giftName").value = guest;
-  syncPresets(); syncTotal();
+  syncSelection();
 
-  const titles = ["", "Pilih nominal", "Data pengirim", "Metode pembayaran", "Instruksi pembayaran"];
+  const titles = ["", "Pilih stiker", "Data pengirim", "Metode pembayaran", "Instruksi pembayaran"];
   const setStep = n => {
     step = n;
     $("giftModalTitle").textContent = titles[n];
@@ -342,15 +380,15 @@ if (G && G.enabled) {
     const d = document.createElement("div"), s = document.createElement("span"), b = document.createElement("b");
     s.textContent = label; b.textContent = value; d.append(s, b); return d;
   };
-  const showResult = ({ wait, title, desc, order, methodLabel, vaNumber, qrUrl, checkoutUrl }) => {
+  const showResult = ({ wait, title, desc, order, methodLabel, vaNumber, qrUrl, checkoutUrl, icon }) => {
     const wrap = $("giftResult"); wrap.replaceChildren();
     const ic = document.createElement("div"); ic.className = "gift-res-ic" + (wait ? " wait" : "");
-    ic.innerHTML = `<svg aria-hidden="true"><use href="${wait ? "#i-gift" : "#i-check"}"/></svg>`;
+    ic.innerHTML = wait ? artOf(icon) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     const h = document.createElement("h4"); h.textContent = title;
     const p = document.createElement("p"); p.textContent = desc;
     wrap.append(ic, h, p);
 
-    const safeUrl = u => { try { const p = new URL(u, location.href); return /^https?:$/.test(p.protocol) ? p.href : ""; } catch { return ""; } };
+    const safeUrl = u => { try { const parsed = new URL(u, location.href); return /^https?:$/.test(parsed.protocol) ? parsed.href : ""; } catch { return ""; } };
     const safeQr = safeUrl(qrUrl), safeCheckout = safeUrl(checkoutUrl);
     if (safeQr) {
       const img = document.createElement("img"); img.className = "gift-qr"; img.src = safeQr; img.alt = "Kode QR pembayaran QRIS";
@@ -369,6 +407,7 @@ if (G && G.enabled) {
     const box = document.createElement("div"); box.className = "gift-res-box";
     box.append(
       mkRow("No. Referensi", order.orderId),
+      mkRow("Stiker", `${order.itemName} × ${order.qty}`),
       mkRow("Pengirim", order.senderName),
       mkRow("Metode", methodLabel),
       mkRow("Total", rp(order.amount))
@@ -388,7 +427,7 @@ if (G && G.enabled) {
       pay.textContent = "Buka Halaman Pembayaran";
       acts.append(pay);
     } else if (wait) {
-      const waText = `Halo ${D.bride} & ${D.groom}, saya ingin mengirim tanda kasih sebesar ${rp(order.amount)} (${methodLabel}).\nNama: ${order.senderName}\nRef: ${order.orderId}` + (order.message ? `\nPesan: ${order.message}` : "");
+      const waText = `Halo ${D.bride} & ${D.groom}, saya ingin mengirim stiker ucapan *${order.itemName}* × ${order.qty} (${rp(order.amount)}) melalui ${methodLabel}.\nNama: ${order.senderName}\nRef: ${order.orderId}` + (order.message ? `\nPesan: ${order.message}` : "");
       const wa = document.createElement("a"); wa.className = "btn dark";
       wa.href = `https://wa.me/${D.whatsappNumber}?text=${encodeURIComponent(waText)}`; wa.target = "_blank"; wa.rel = "noopener";
       wa.textContent = "Konfirmasi lewat WhatsApp";
@@ -408,7 +447,11 @@ if (G && G.enabled) {
     const methodLabel = METHOD_LABEL[method] || method;
     const order = {
       orderId: `FJ-${Date.now().toString(36).toUpperCase()}`,
-      amount,
+      itemId: selected.id,
+      itemName: selected.name,
+      unitPrice: selected.price,
+      qty,
+      amount: totalOf(),
       method,
       senderName,
       anonymous: anon,
@@ -421,8 +464,9 @@ if (G && G.enabled) {
     if (!G.paymentEndpoint) {
       showResult({
         wait: true,
+        icon: selected.icon,
         title: "Siap Dihubungkan ke Gateway",
-        desc: "Alur amplop digital sudah berjalan. Setelah backend Payment Gateway CV Anda aktif, isi weddingData.gift.paymentEndpoint di script.js untuk menerima pembayaran otomatis.",
+        desc: "Alur pengiriman stiker ucapan sudah berjalan. Setelah backend Payment Gateway CV Anda aktif, isi weddingData.gift.paymentEndpoint di script.js untuk menerima pembayaran otomatis.",
         order,
         methodLabel
       });
@@ -468,8 +512,6 @@ if (G && G.enabled) {
 
   $("giftNext").onclick = () => {
     if (step === 1) {
-      const min = G.minAmount || 10000;
-      if (amount < min) { $("giftErr1").textContent = `Minimal nominal tanda kasih adalah ${rp(min)}.`; return; }
       $("giftErr1").textContent = "";
       setStep(2);
     } else if (step === 2) {

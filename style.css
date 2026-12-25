@@ -86,14 +86,17 @@ blockquote{max-width:23em;margin:28px auto 20px;font:italic 500 clamp(25px,3.6vw
 .photos{columns:3 240px;column-gap:14px;max-width:1080px;margin:48px auto 0}
 .photos img{display:block;width:100%;margin-bottom:14px;border-radius:8px}
 
-/* Amplop Digital */
+/* Stiker Ucapan Virtual */
 .gift{background:var(--cream)}
 .gift .spray{margin-bottom:18px}
-.gift-card{max-width:520px;margin:40px auto 0;padding:38px clamp(22px,5vw,44px);background:#fffaf6;border:1px solid #d9b89c99;border-radius:28px;box-shadow:0 18px 46px -18px #3515262e}
-.gift-ic{width:62px;height:62px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;background:var(--rose);color:var(--wine);border:1px solid #c39a5c66}
-.gift-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.gift-card{max-width:540px;margin:40px auto 0;padding:38px clamp(20px,5vw,44px);background:#fffaf6;border:1px solid #d9b89c99;border-radius:28px;box-shadow:0 18px 46px -18px #3515262e}
+.gift-showcase{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 auto 20px}
+.gift-showcase>span{width:54px;height:54px;padding:7px;border-radius:16px;background:var(--rose);border:1px solid #d9adb099;display:grid;place-items:center;box-shadow:0 8px 20px -12px #35152655}
+.gift-showcase>span:nth-child(2){width:68px;height:68px;padding:8px;border-radius:20px;background:linear-gradient(160deg,#fff3dc,#f7dfd9);border-color:#c39a5c99;transform:translateY(-4px)}
+.gift-showcase svg{width:100%;height:100%;display:block}
 .gift-card h3{color:var(--plum)}
 .gift-sub{margin:10px auto 20px;max-width:24em;color:var(--soft);font-size:15px}
+.gift-sub b{color:var(--plum)}
 .gift-badges{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:26px}
 .gift-badges li{padding:5px 12px;border-radius:99px;background:var(--rose);color:var(--wine);font-size:12px;font-weight:600;letter-spacing:.02em;border:1px solid #d9adb080}
 .gift-card .btn{width:100%;max-width:300px}
@@ -127,22 +130,36 @@ blockquote{max-width:23em;margin:28px auto 20px;font:italic 500 clamp(25px,3.6vw
 .gift-body{flex:1;overflow-y:auto;padding:20px 22px;text-align:left}
 .gift-desc{font-size:15px;color:var(--soft);margin-bottom:18px;text-align:center}
 .gift-desc b{color:var(--plum)}
-.gift-presets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
-.gift-preset{min-height:54px;padding:10px 12px;border:1.5px solid #c9a7ae;border-radius:14px;background:#fffaf6;color:var(--plum);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;transition:.2s}
-.gift-preset:hover{border-color:var(--wine);transform:translateY(-1px)}
-.gift-preset.on{background:var(--wine);border-color:var(--wine);color:#fff;box-shadow:0 8px 20px -10px #7b3049aa}
+.gift-stickers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.gift-sticker{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border:1.5px solid #d4b6bb;border-radius:18px;background:#fffaf6;color:var(--plum);text-align:center;cursor:pointer;transition:.2s}
+.gift-sticker:hover{border-color:var(--wine);transform:translateY(-2px)}
+.gift-sticker .gs-art{width:58px;height:58px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(160deg,#fff3dc55,#f1e1dc99);padding:5px;transition:.2s}
+.gift-sticker .gs-art svg{width:100%;height:100%;display:block}
+.gift-sticker .gs-name{font:600 18px/1.15 var(--serif);color:var(--plum)}
+.gift-sticker .gs-price{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--wine)}
+.gift-sticker .gs-btn{margin-top:2px;padding:4px 14px;border-radius:99px;font-size:12px;font-weight:600;background:var(--rose);color:var(--wine);transition:.2s}
+.gift-sticker.on{border-color:var(--wine);background:#fff4ee;box-shadow:0 10px 24px -14px #7b3049aa,inset 0 0 0 1px var(--wine)}
+.gift-sticker.on .gs-art{transform:scale(1.06);background:linear-gradient(160deg,#ffe9bd99,#f3cfc999)}
+.gift-sticker.on .gs-btn{background:var(--wine);color:#fff}
+.gift-qty-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:var(--rose);border:1px solid #d9adb099}
+.gift-qty-row strong{display:block;font-size:15px;color:var(--plum)}
+.gift-qty-row span{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.gift-qty{display:flex;align-items:center;gap:6px}
+.gift-qty button{width:34px;height:34px;border:1px solid var(--wine);border-radius:50%;background:#fffaf6;color:var(--wine);font-size:18px;font-weight:600;line-height:1;cursor:pointer;display:grid;place-items:center;transition:.15s}
+.gift-qty button:hover{background:var(--wine);color:#fff}
+.gift-qty button:disabled{opacity:.4;cursor:not-allowed;background:#fffaf6;color:var(--wine)}
+.gift-qty output{min-width:26px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;color:var(--plum)}
 .gift-label{display:block;font-weight:600;font-size:14px;margin:0 0 8px;color:var(--plum)}
 .gift-label small{font-weight:400;color:var(--soft)}
-.gift-money{display:flex;align-items:center;background:#fffaf6;border:1.5px solid #c9a7ae;border-radius:12px;overflow:hidden;margin-bottom:6px}
-.gift-money:focus-within{border-color:var(--wine)}
-.gift-money span{padding:0 12px 0 16px;font-weight:600;color:var(--soft)}
-.gift-money input{flex:1;width:100%;min-height:50px;padding:12px 16px 12px 0;border:0;background:none;font-weight:600;font-variant-numeric:tabular-nums;outline:none}
 .gift-pane>input,.gift-pane>textarea{display:block;width:100%;min-height:48px;margin-bottom:16px;padding:11px 14px;background:#fffaf6;border:1.5px solid #c9a7ae;border-radius:12px;resize:vertical}
 .gift-pane>input:focus,.gift-pane>textarea:focus{border-color:var(--wine);outline:none}
-.gift-chip{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:18px;border-radius:14px;background:var(--rose);border:1px solid #d9adb099}
-.gift-chip span{font-size:13px;color:var(--soft)}
-.gift-chip strong{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--plum)}
-.gift-chip button{padding:5px 10px;border:1px solid var(--wine);border-radius:99px;background:#fffaf6;color:var(--wine);font-size:12px;font-weight:600;cursor:pointer}
+.gift-chip{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:18px;border-radius:14px;background:var(--rose);border:1px solid #d9adb099}
+.gift-chip-ic{width:42px;height:42px;flex:none;padding:4px;border-radius:12px;background:#fffaf6;border:1px solid #d9adb099}
+.gift-chip-ic svg{width:100%;height:100%;display:block}
+.gift-chip-info{min-width:0;flex:1}
+.gift-chip-info span{display:block;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gift-chip-info strong{font-variant-numeric:tabular-nums;color:var(--plum);font-size:15px}
+.gift-chip button{flex:none;padding:6px 12px;border:1px solid var(--wine);border-radius:99px;background:#fffaf6;color:var(--wine);font-size:12px;font-weight:600;cursor:pointer}
 .gift-check{display:flex;align-items:center;gap:10px;margin:-4px 0 16px;font-size:14px;color:var(--soft);cursor:pointer}
 .gift-check input{width:18px;height:18px;accent-color:var(--wine);margin:0;cursor:pointer}
 .gift-summary{padding:14px 16px;margin-bottom:18px;border-radius:16px;background:var(--rose);border:1px solid #d9adb088;display:grid;gap:8px;font-size:14px}
@@ -171,9 +188,9 @@ blockquote{max-width:23em;margin:28px auto 20px;font:italic 500 clamp(25px,3.6vw
 .gift-foot-btns{display:flex;gap:8px;flex:1;justify-content:flex-end}
 .gift-foot-btns .btn{min-height:46px;padding:10px 20px;font-size:15px}
 .gift-result{text-align:center;display:grid;gap:14px}
-.gift-res-ic{width:58px;height:58px;margin:4px auto 0;display:grid;place-items:center;border-radius:50%;background:#66754d26;color:var(--olive)}
-.gift-res-ic.wait{background:#e9c98a44;color:var(--wine)}
-.gift-res-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gift-res-ic{width:68px;height:68px;padding:9px;margin:4px auto 0;display:grid;place-items:center;border-radius:50%;background:#66754d26;color:var(--olive)}
+.gift-res-ic.wait{background:linear-gradient(160deg,#fff3dc,#f3cfc9);border:1px solid #c39a5c77;color:var(--wine)}
+.gift-res-ic svg{width:100%;height:100%;display:block}
 .gift-result h4{color:var(--plum);font-size:26px}
 .gift-result p{font-size:14px;color:var(--soft);line-height:1.55}
 .gift-res-box{text-align:left;padding:14px 16px;border-radius:14px;background:var(--rose);border:1px solid #d9adb088;display:grid;gap:6px;font-size:14px}
